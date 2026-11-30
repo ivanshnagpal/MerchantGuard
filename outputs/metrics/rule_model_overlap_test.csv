@@ -1,0 +1,2 @@
+Total test fraud,Fraud caught by fixed-cutoff model,Fraud missed by fixed-cutoff model,Fraud caught by rule >= 2,Fraud missed by model but caught by rule
+1428,595,833,42,20

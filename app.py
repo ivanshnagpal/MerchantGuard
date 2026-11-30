@@ -194,6 +194,8 @@ with st.sidebar:
     st.write("**Algorithm:** Logistic Regression")
     st.write(f"**Input features:** {len(feature_columns)}")
     st.write("**Dataset:** Bank Account Fraud")
+    st.write("**Test PR-AUC:** 0.1611")
+    st.write("**Test recall at 5% batch review:** 46.92%")
     st.write("**Review capacity studied:** 5%")
 
     st.divider()
@@ -425,7 +427,7 @@ if page == "Risk Assessment":
         unsafe_allow_html=True
     )
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
 
     with col1:
         st.markdown("""
@@ -438,18 +440,33 @@ if page == "Risk Assessment":
     with col2:
         st.markdown("""
         <div class="metric-card">
-            <div class="metric-label">Test Recall at 5%</div>
-            <div class="metric-value">46.92%</div>
+            <div class="metric-label">Test PR-AUC</div>
+            <div class="metric-value">0.1611</div>
         </div>
         """, unsafe_allow_html=True)
 
     with col3:
         st.markdown("""
         <div class="metric-card">
-            <div class="metric-label">Test PR-AUC</div>
-            <div class="metric-value">0.1611</div>
+            <div class="metric-label">Test Recall at 5% Review</div>
+            <div class="metric-value">46.92%</div>
         </div>
         """, unsafe_allow_html=True)
+
+    with col4:
+        st.markdown("""
+        <div class="metric-card">
+            <div class="metric-label">Test Precision at 5% Review</div>
+            <div class="metric-value">13.83%</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.caption(
+        "Historical batch-test results: 4,843 of 96,843 applications were "
+        "ranked for review; 670 fraud cases were identified. These metrics "
+        "describe a batch-level top-5% review policy, not an individual "
+        "application decision threshold."
+    )
 
     st.markdown("---")
 
@@ -725,17 +742,19 @@ if page == "Risk Assessment":
                 st.success("Lower model score")
 
             st.info(
-                "This probability is an experimental model output. "
-                "The 20% and 50% display bands are illustrative only; "
-                "they are not validated decision thresholds."
+                "This is an experimental model score, not a calibrated "
+                "real-world fraud probability. The 20% and 50% display "
+                "bands are illustrative only; they are not validated "
+                "decision thresholds."
             )
 
             st.markdown(
                 """
                 **Important:** The model's test performance was measured
                 using a top-5% ranking of a batch of applications.
-                A single application's probability cannot by itself
-                determine whether it belongs in that top-5% queue.
+                A single application's score cannot by itself determine
+                whether it belongs in that top-5% queue. The queue depends
+                on the scores of the other applications in the same batch.
                 """
             )
 

@@ -2,7 +2,7 @@
 # MerchantGuard - Python Project Dependencies
 # ============================================================
 # Install all required libraries using:
-# pip install -r requirements.txt
+# python -m pip install -r requirements.txt
 #
 # These packages support data analysis, machine learning,
 # PostgreSQL connectivity and the Streamlit application.

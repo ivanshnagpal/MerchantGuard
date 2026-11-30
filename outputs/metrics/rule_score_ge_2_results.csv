@@ -1,0 +1,3 @@
+Dataset,Rule policy,Applications,Applications reviewed,Review percentage,Fraud caught,Recall,Precision,Legitimate applications reviewed,Lift versus random
+Validation month 6,rule_score >= 2,108168,2614,0.024166111973966422,57,0.039310344827586205,0.02180566182096404,2557,1.6266722950689918
+Test month 7,rule_score >= 2,96843,1178,0.012164018049833235,42,0.029411764705882353,0.035653650254668934,1136,2.417931688804554

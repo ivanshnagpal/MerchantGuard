@@ -10,7 +10,7 @@ The system analyses application-related information, estimates the probability o
 
 The project uses the Bank Account Fraud Dataset Suite as a proxy dataset because it contains a large number of application records and a rare fraud outcome. It combines Python-based data analysis, machine learning, PostgreSQL database operations, and a Streamlit interface.
 
-The selected Logistic Regression model achieved a final test PR-AUC of **0.161063** and ROC-AUC of **0.875969**. At a 5% manual-review capacity, it identified 670 fraud cases out of 1,428 fraud cases in the final test period.
+The selected Logistic Regression model achieved a final test PR-AUC of **0.161063** and ROC-AUC of **0.875969**. When the test set was ranked to fill a 5% review capacity, it selected 4,843 applications and identified 670 of the 1,428 fraud cases (46.92% recall, 13.83% precision).
 
 MerchantGuard is an academic prototype. It has not been trained or validated on actual Cashfree merchant onboarding data and must not be treated as a production-ready fraud prevention system.
 
@@ -211,7 +211,7 @@ Logistic Regression achieved the highest validation recall at the 5% review capa
 
 The validation results show that Logistic Regression and XGBoost performed similarly under the review-capacity constraint. Logistic Regression was selected for the final implementation because it achieved the highest validation recall at 5% review and provides a relatively straightforward model to explain.
 
-The hand-written rule performed substantially worse in the reported validation comparison.
+The hand-written rule performed substantially worse than the machine-learning models in the initial validation comparison. That initial top-5% ranking has an important tie-handling limitation: the rule produces only four possible scores (0–3), so many applications share the same score. Selecting an exact 5% by row order among tied applications is not a defensible operational policy.
 
 ### Hand-Written Rule Definition
 
@@ -223,19 +223,16 @@ The rule evaluates three application characteristics:
 2. **Six-hour velocity:** Adds 1 risk point when `velocity_6h` is above 8113.5341.
 3. **Foreign request:** Adds 1 risk point when `foreign_request` equals 1.
 
-The numerical thresholds were calculated using the 25th percentile of name-email similarity and the 75th percentile of six-hour velocity from the training dataset only. This prevents validation and test data from influencing threshold selection.
+The numerical thresholds were calculated using the 25th percentile of name-email similarity and the 75th percentile of six-hour velocity from the training dataset only. Each triggered condition contributes one point, giving a total score between 0 and 3.
 
-Each triggered condition contributes one point to the total risk score. Therefore, an application can receive a score between 0 and 3.
+To avoid arbitrary row-order selection among tied scores, the tie-safe policy evaluated separately is `rule_score >= 2`. It does not fill a fixed 5% review quota; actual review volume is reported:
 
-Applications are ranked by their rule-based scores, and the highest-risk 5% are selected for manual review.
+| Dataset | Applications reviewed | Review rate | Fraud caught | Precision | Recall | Lift versus random |
+|---|---:|---:|---:|---:|---:|---:|
+| Validation month 6 | 2,614 | 2.42% | 57 | 2.18% | 3.93% | 1.63× |
+| Test month 7 | 1,178 | 1.22% | 42 | 3.57% | 2.94% | 2.42× |
 
-On the validation dataset, the rule-based approach caught 112 fraudulent applications, achieved 2.07% precision, and achieved 7.72% recall at 5% review capacity.
-
-Compared with Logistic Regression, which caught 655 fraudulent applications and achieved 45.17% recall at the same review capacity, the hand-written rule performed considerably worse.
-
-This demonstrates the limitations of a simple manually defined rule compared with a trained machine-learning model.
-
-The hand-written rule is a benchmark rather than a production fraud policy.
+This tie-safe policy is substantially more conservative than the machine-learning review queue. On test data, the rule caught 42 fraud cases while reviewing 1.22% of applications. It is a benchmark rather than a production fraud policy.
 
 ## 9. Final Test Performance
 
@@ -273,7 +270,83 @@ The remaining reviewed applications were legitimate and represent the investigat
 
 These results demonstrate the trade-off between fraud detection and manual-review capacity.
 
-## 10. Technology Stack and System Architecture
+## 10. Additional Evaluation and Operational Analysis
+
+### 10.1 Review-capacity trade-off on the test period
+
+The model was evaluated at several review capacities by ranking test applications from highest to lowest predicted risk. These are test-period capacity-specific rankings, not fixed probability thresholds.
+
+| Review capacity | Applications reviewed | Fraud caught | Recall | Precision | Legitimate applications reviewed | Lift versus random | Score cutoff |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1% | 969 | 253 | 17.72% | 26.11% | 716 | 17.71× | 0.916865 |
+| 2% | 1,937 | 384 | 26.89% | 19.82% | 1,553 | 13.44× | 0.876234 |
+| 5% | 4,843 | 670 | 46.92% | 13.83% | 4,173 | 9.38× | 0.777364 |
+| 10% | 9,685 | 908 | 63.59% | 9.38% | 8,777 | 6.36× | 0.644554 |
+
+Increasing review capacity catches more fraud but also sends more legitimate applications to manual review. The lift values compare the fraud concentration in the selected queue with random selection at the same review rate.
+
+### 10.2 Fixed validation-selected threshold applied to test
+
+A separate transfer check selected a probability cutoff using validation month 6 and then applied that same cutoff unchanged to test month 7. The validation-selected cutoff was **0.813772**.
+
+| Dataset | Fixed cutoff | Applications reviewed | Review rate | Fraud caught | Recall | Precision | Legitimate applications reviewed |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Validation month 6 | 0.813772 | 5,409 | 5.00% | 655 | 45.17% | 12.11% | 4,754 |
+| Test month 7 | 0.813772 | 3,769 | 3.89% | 595 | 41.67% | 15.79% | 3,174 |
+
+This is distinct from the test top-5% capacity analysis. Applying a fixed validation cutoff to test resulted in a 3.89% review rate, whereas ranking the test set to fill 5% selected 4,843 applications. The former evaluates threshold transfer; the latter evaluates a capacity-defined test queue. A threshold selected on validation should not be silently recalibrated using test labels.
+
+### 10.3 Bootstrap uncertainty for test 5% metrics
+
+A bootstrap analysis with 1,000 replicates estimated uncertainty around the test 5% review results.
+
+| Metric | Point estimate | Bootstrap 95% interval |
+|---|---:|---:|
+| Fraud caught | 670 | 620–717 |
+| Recall | 46.92% | 44.39%–49.31% |
+| Precision | 13.83% | 12.80%–14.81% |
+| Legitimate applications reviewed | 4,173 | 4,126–4,223 |
+
+These intervals describe resampling uncertainty under the evaluated test sample and procedure. They do not account for all sources of uncertainty, such as future temporal drift, dataset mismatch, or changes in operational review policy.
+
+### 10.4 Leakage sensitivity analysis
+
+Six timing-sensitive fields were excluded from the conservative baseline model: `days_since_request`, `intended_balcon_amount`, `credit_risk_score`, `proposed_credit_limit`, `session_length_in_minutes`, and `keep_alive_session`. A sensitivity model included these six fields while keeping the same chronological split and evaluation approach.
+
+| Split | Model variant | PR-AUC | ROC-AUC | Fraud caught at 5% | Precision at 5% | Recall at 5% |
+|---|---|---:|---:|---:|---:|---:|
+| Validation month 6 | Baseline: six fields excluded | 0.131743 | 0.873806 | 655 | 12.11% | 45.17% |
+| Validation month 6 | Sensitivity: six fields included | 0.154874 | 0.882084 | 696 | 12.87% | 48.00% |
+| Test month 7 | Baseline: six fields excluded | 0.161063 | 0.875969 | 670 | 13.83% | 46.92% |
+| Test month 7 | Sensitivity: six fields included | 0.183719 | 0.886288 | 712 | 14.70% | 49.86% |
+
+Including these fields improves the reported ranking metrics in both validation and test. This performance difference is a reason to investigate the fields, not proof that they are leakage. The key unresolved question is whether each field is genuinely available, and generated, before the onboarding decision. Until that is confirmed with data owners and workflow documentation, the conservative model excluding the six fields remains the primary result.
+
+### 10.5 Missingness patterns and interpretation
+
+The full-dataset missingness comparison shows materially different fraud rates for some missing and present groups:
+
+| Feature | Availability | Applications | Fraud cases | Fraud rate |
+|---|---|---:|---:|---:|
+| `prev_address_months_count` | Missing | 712,920 | 10,134 | 1.42% |
+| `prev_address_months_count` | Present | 287,080 | 895 | 0.31% |
+| `bank_months_count` | Missing | 253,635 | 4,140 | 1.63% |
+| `bank_months_count` | Present | 746,365 | 6,889 | 0.92% |
+| `current_address_months_count` | Missing | 4,254 | 14 | 0.33% |
+| `current_address_months_count` | Present | 995,746 | 11,015 | 1.11% |
+| `session_length_in_minutes` | Missing | 2,015 | 18 | 0.89% |
+| `session_length_in_minutes` | Present | 997,985 | 11,011 | 1.10% |
+
+The monthly missingness output also shows that missingness rates vary over time. For example, `prev_address_months_count` missingness ranges from approximately 64.56% to 82.56% across the eight months. `intended_balcon_amount` missingness ranges from approximately 69.50% to 81.54%. This reinforces the need to monitor data collection patterns over time. These associations do not identify the cause of missingness or prove a particular MCAR/MAR/MNAR mechanism.
+
+### 10.6 Logistic Regression coefficient interpretation
+
+The largest positive encoded/scaled coefficients in the fitted Logistic Regression model include `categorical__housing_status_BA` (0.9938), `numerical__prev_address_months_count_was_missing` (0.7111), `categorical__employment_status_CC` (0.6690), and `categorical__device_os_windows` (0.6082). The largest negative coefficients include `categorical__device_os_linux` (-0.7960), `categorical__housing_status_BE` (-0.7373), and `categorical__employment_status_CF` (-0.6821).
+
+These are conditional model associations on the encoded/scaled feature representation. They are not causal effects, and categorical coefficients are interpreted relative to the relevant encoding reference category. They should not be treated as standalone business rules or reasons to reject an applicant.
+
+## 11. Technology Stack and System Architecture
+
 
 MerchantGuard combines data analysis, machine learning, database operations, and an interactive application.
 
@@ -308,7 +381,7 @@ The interface demonstrates how a risk score can support the prioritisation of ap
 
 The application is a local prototype and is not connected to a live Cashfree onboarding system.
 
-## 11. Project Deliverables
+## 12. Project Deliverables
 
 The MerchantGuard project is organised into the following components:
 
@@ -333,7 +406,7 @@ The MerchantGuard project is organised into the following components:
 
 The demonstration sample contains 100 records, including 90 legitimate and 10 fraudulent examples. This is an intentionally fraud-enriched sample to make both target classes visible to a reviewer; it does not represent the original dataset's natural class distribution.
 
-## 12. Limitations and Risks
+## 13. Limitations and Risks
 
 MerchantGuard has important limitations that must be considered before interpreting its results.
 
@@ -361,13 +434,17 @@ Different fraud rates between missing and available groups do not prove a specif
 
 The 5% review capacity is an assignment assumption. Actual review costs, investigation outcomes, merchant losses, and business constraints have not been measured.
 
-**7. No production validation**
+**7. Probability calibration**
+
+The Logistic Regression model used class weighting to address class imbalance. Its output scores are useful for ranking in this experiment but should not automatically be interpreted as calibrated real-world fraud probabilities without a separate calibration assessment.
+
+**8. No production validation**
 
 The model has not been evaluated on live Cashfree data, integrated into a production workflow, or tested through a real operational pilot.
 
 For these reasons, MerchantGuard should be treated as an academic prototype for risk scoring and manual-review prioritisation, not as an autonomous approval or rejection system.
 
-## 13. Conclusion
+## 14. Conclusion
 
 MerchantGuard demonstrates how machine learning can be used to prioritise potentially fraudulent applications under a limited manual-review capacity.
 
@@ -383,4 +460,4 @@ The next steps for a real deployment would include validating the approach on ac
 
 ---
 
-**Dataset attribution:** Bank Account Fraud Dataset Suite (NeurIPS 2022), provided through the Kaggle dataset page and the Feedzai research project. Please retain the original dataset attribution and follow its applicable licence terms when sharing project materials.
+**Dataset attribution:** Bank Account Fraud Dataset Suite (NeurIPS 2022), sourced from the [Kaggle dataset page](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022). Please retain the original dataset attribution and follow its applicable licence terms when sharing project materials.
