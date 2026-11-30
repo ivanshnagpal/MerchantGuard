@@ -5,7 +5,6 @@
 
 MerchantGuard is a machine-learning prototype that ranks applications by predicted fraud risk so a limited manual-review team can prioritise higher-risk cases. The project evaluates the approach using a public application-fraud dataset as a proxy for merchant onboarding.
 
-> **Important:** This is a research and decision-support prototype, not a production-ready merchant-fraud system. The dataset is synthetic bank-account application fraud, not actual merchant onboarding, payment-gateway fraud or unrecovered chargebacks.
 
 ## Project objectives
 
