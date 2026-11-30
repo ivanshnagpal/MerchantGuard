@@ -12,7 +12,7 @@ The project uses the Bank Account Fraud Dataset Suite as a proxy dataset because
 
 The selected Logistic Regression model achieved a final test PR-AUC of **0.161063** and ROC-AUC of **0.875969**. When the test set was ranked to fill a 5% review capacity, it selected 4,843 applications and identified 670 of the 1,428 fraud cases (46.92% recall, 13.83% precision).
 
-MerchantGuard is an academic prototype. It has not been trained or validated on actual Cashfree merchant onboarding data and must not be treated as a production-ready fraud prevention system.
+MerchantGuard is an academic prototype. It has not been trained or validated on actual merchant onboarding data and must not be treated as a production-ready fraud prevention system.
 
 ## 2. Business Problem
 
@@ -38,21 +38,22 @@ The prototype focuses on risk ranking rather than automatically making final mer
 
 **Bank Account Fraud Dataset Suite (NeurIPS 2022)**
 
-Source: https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022
+Source:  
+https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022
 
 The dataset was selected because it provides a large collection of application records with a relatively rare fraud outcome. This makes it useful for studying class imbalance, fraud detection, missing information, and risk-based review prioritisation.
 
-The dataset contains synthetic data based on an anonymised real-world bank-account application context. It is not actual Cashfree merchant onboarding or payment transaction data.
+The dataset contains synthetic data based on an anonymised real-world bank-account application context. It is not actual merchant onboarding or payment transaction data.
 
 ### 3.2 Dataset overview
 
 | Attribute | Description |
 |---|---|
 | Dataset | Bank Account Fraud Dataset Suite |
-| File used | Base.csv |
+| File used | `Base.csv` |
 | Total records | 1,000,000 |
 | Total columns | 32 |
-| Target variable | fraud_bool |
+| Target variable | `fraud_bool` |
 | Fraud records | 11,029 |
 | Legitimate records | 988,971 |
 | Fraud prevalence | 1.1029% |
@@ -103,12 +104,12 @@ Examples include:
 
 | Feature | Approximate missing percentage |
 |---|---:|
-| prev_address_months_count | 71.29% |
-| bank_months_count | 25.36% |
-| current_address_months_count | 0.43% |
-| session_length_in_minutes | 0.20% |
-| device_distinct_emails_8w | 0.04% |
-| intended_balcon_amount | 74.25% |
+| `prev_address_months_count` | 71.29% |
+| `bank_months_count` | 25.36% |
+| `current_address_months_count` | 0.43% |
+| `session_length_in_minutes` | 0.20% |
+| `device_distinct_emails_8w` | 0.04% |
+| `intended_balcon_amount` | 74.25% |
 
 The negative values in `intended_balcon_amount` are treated as missing according to the dataset convention used in this project.
 
@@ -186,11 +187,11 @@ A simple hand-written rule was also included as a benchmark.
 
 The models were compared using:
 
-- PR-AUC: measures the precision-recall trade-off and is especially useful for rare fraud outcomes.
-- ROC-AUC: measures the ability to rank positive cases above negative cases across thresholds.
-- Fraud caught at 5% review capacity.
-- Precision at 5% review capacity.
-- Recall at 5% review capacity.
+- **PR-AUC:** Measures the precision-recall trade-off and is especially useful for rare fraud outcomes.
+- **ROC-AUC:** Measures the ability to rank positive cases above negative cases across thresholds.
+- **Fraud caught at 5% review capacity.**
+- **Precision at 5% review capacity.**
+- **Recall at 5% review capacity.**
 
 The 5% review policy selects the highest-risk 5% of applications based on model scores. It is a capacity-based ranking policy, not a fixed probability threshold.
 
@@ -347,7 +348,6 @@ These are conditional model associations on the encoded/scaled feature represent
 
 ## 11. Technology Stack and System Architecture
 
-
 MerchantGuard combines data analysis, machine learning, database operations, and an interactive application.
 
 | Technology | Purpose |
@@ -363,7 +363,7 @@ MerchantGuard combines data analysis, machine learning, database operations, and
 | Streamlit | Interactive risk-assessment interface |
 | Matplotlib / Seaborn | Data visualisation |
 
-### 10.1 PostgreSQL integration
+### 11.1 PostgreSQL integration
 
 The original dataset was imported into the PostgreSQL database named `merchant_risk_db`.
 
@@ -373,13 +373,13 @@ The imported table is:
 
 SQL scripts were created to validate the database, examine fraud distributions, analyse monthly fraud rates, and investigate business-related feature groups and missingness patterns.
 
-### 10.2 Streamlit application
+### 11.2 Streamlit application
 
 The Streamlit application provides an interactive interface for entering application information and generating a risk assessment using the saved Logistic Regression model.
 
 The interface demonstrates how a risk score can support the prioritisation of applications for further investigation.
 
-The application is a local prototype and is not connected to a live Cashfree onboarding system.
+The application is a local prototype and is not connected to a live merchant-onboarding system.
 
 ## 12. Project Deliverables
 
@@ -412,7 +412,7 @@ MerchantGuard has important limitations that must be considered before interpret
 
 **1. Dataset mismatch**
 
-The dataset represents bank-account application fraud, not actual Cashfree merchant onboarding, payment gateway fraud, or chargebacks.
+The dataset represents bank-account application fraud, not actual merchant onboarding, payment-gateway fraud, or chargebacks.
 
 **2. Synthetic benchmark**
 
@@ -440,7 +440,7 @@ The Logistic Regression model used class weighting to address class imbalance. I
 
 **8. No production validation**
 
-The model has not been evaluated on live Cashfree data, integrated into a production workflow, or tested through a real operational pilot.
+The model has not been evaluated on live merchant data, integrated into a production workflow, or tested through a real operational pilot.
 
 For these reasons, MerchantGuard should be treated as an academic prototype for risk scoring and manual-review prioritisation, not as an autonomous approval or rejection system.
 
