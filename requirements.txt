@@ -1,0 +1,33 @@
+# ============================================================
+# MerchantGuard - Python Project Dependencies
+# ============================================================
+# Install all required libraries using:
+# pip install -r requirements.txt
+#
+# These packages support data analysis, machine learning,
+# PostgreSQL connectivity and the Streamlit application.
+# ============================================================
+
+# Data manipulation and numerical computation
+pandas==3.1.1
+numpy==2.5.5
+
+# Machine learning algorithms and preprocessing
+scikit-learn==1.9.1
+xgboost==3.4.1
+imbalanced-learn
+
+# Data visualisation
+matplotlib
+seaborn
+
+# Interactive web application
+streamlit==1.67.0
+
+# PostgreSQL database connectivity
+SQLAlchemy
+psycopg[binary]
+
+# Jupyter Notebook support
+jupyter
+ipykernel

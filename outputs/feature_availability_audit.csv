@@ -1,0 +1,33 @@
+feature,category,initial_decision,reason
+fraud_bool,Target,Exclude,Outcome being predicted
+income,Applicant,Candidate,Verify application-time availability
+name_email_similarity,Identity,Candidate,Verify calculation timing
+prev_address_months_count,History,Candidate,Historical information; preserve missingness
+current_address_months_count,History,Candidate,Historical information; preserve missingness
+customer_age,Applicant,Candidate,Verify application-time availability
+days_since_request,Application,Investigate,Clarify timing and meaning
+intended_balcon_amount,Payment,Investigate,Initial transfer timing must be verified
+payment_type,Payment,Candidate,Verify application-time availability
+zip_count_4w,Behaviour,Candidate,Historical four-week activity
+velocity_6h,Behaviour,Candidate,Historical six-hour activity
+velocity_24h,Behaviour,Candidate,Historical 24-hour activity
+velocity_4w,Behaviour,Candidate,Historical four-week activity
+bank_branch_count_8w,Behaviour,Candidate,Historical eight-week activity
+date_of_birth_distinct_emails_4w,Behaviour,Candidate,Historical four-week activity
+employment_status,Applicant,Candidate,Verify application-time availability
+credit_risk_score,Risk,Investigate,Upstream score; check provenance and timing
+email_is_free,Identity,Candidate,Verify application-time availability
+housing_status,Applicant,Candidate,Verify application-time availability
+phone_home_valid,Identity,Candidate,Verify validation timing
+phone_mobile_valid,Identity,Candidate,Verify validation timing
+bank_months_count,History,Candidate,Historical banking information; preserve missingness
+has_other_cards,History,Candidate,Verify application-time availability
+proposed_credit_limit,Decision,Investigate,Could reflect an underwriting decision
+foreign_request,Application,Candidate,Verify application-time availability
+source,Application,Candidate,Application channel
+session_length_in_minutes,Session,Investigate,May only be known after session completion
+device_os,Device,Candidate,Verify application-time availability
+keep_alive_session,Session,Investigate,Verify when session preference is recorded
+device_distinct_emails_8w,Device,Candidate,Historical device activity; preserve missingness
+device_fraud_count,Device,Exclude,Constant across all records
+month,Timeline,Exclude,Used for chronological splitting

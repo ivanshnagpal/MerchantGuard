@@ -1,0 +1,2 @@
+Model,Test_PR_AUC,Test_ROC_AUC,Applications_Reviewed,Fraud_Caught,Legitimate_Reviewed,Precision_at_5,Recall_at_5
+Logistic Regression,0.16106342393325201,0.8759691520060313,4843,670,4173,0.13834400165186866,0.469187675070028
