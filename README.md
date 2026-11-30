@@ -1,7 +1,7 @@
 
 # MerchantGuard
 
-## Machine Learning-Based Fraud Risk Scoring for Application Onboarding
+## Machine Learning-Based Fraud Risk Scoring for Merchant Onboarding
 
 MerchantGuard is a machine-learning prototype that ranks applications by predicted fraud risk so a limited manual-review team can prioritise higher-risk cases. The project evaluates the approach using a public application-fraud dataset as a proxy for merchant onboarding.
 
