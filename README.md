@@ -233,7 +233,7 @@ Open the `notebooks` folder in VS Code, select the `.venv` Python kernel, and ru
 
 1. `01_data_verification.ipynb`
 2. `02_data_quality_and_temporal_analysis.ipynb`
-3. `03_feature_engineering_full_feedback.ipynb`
+3. `03_feature_engineering.ipynb`
 
 Run the final feature-engineering notebook from top to bottom because later analysis cells depend on variables created earlier.
 
