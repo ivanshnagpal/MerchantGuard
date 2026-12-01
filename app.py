@@ -179,7 +179,7 @@ except Exception as error:
 
 with st.sidebar:
     st.markdown("## 🛡️ MerchantGuard")
-    st.caption("Risk Intelligence Platform")
+    st.caption("Machine Learning-Based Fraud Risk Scoring for Merchant Onboarding")
 
     st.divider()
 
@@ -472,14 +472,14 @@ if page == "Risk Assessment":
     st.markdown("---")
 
     st.markdown(
-        '<div class="section-heading">New Application Assessment</div>',
+        '<div class="section-heading">Risk Intelligence Platform </div>',
         unsafe_allow_html=True
     )
 
     st.write(
-        "Enter application information below to calculate "
-        "an experimental fraud-risk score."
-    )
+    "Enter merchant application details to assess fraud risk "
+    "and support informed manual-review decisions."
+)
 
     # =====================================================
     # 7. APPLICATION INPUT FORM
