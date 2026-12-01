@@ -1,0 +1,2 @@
+Metric,Point estimate,Bootstrap 2.5%,Bootstrap 97.5%,Replicates,Seed
+"Rule (score >= 2) lift versus random, test month 7",2.417931688804554,1.7383108490882766,3.120405232749132,2000,42

@@ -1,0 +1,4 @@
+Dataset,Operating point,Applications reviewed,Review percentage,Auto-approved applications,Fraud in approved pool,Fraud rate in approved pool,Fraud share missed,Base fraud rate (no scoring),Legitimate applications reviewed,Share of legitimate applications reviewed
+Validation month 6,Top 5% ranked by score,5409,5.000554692700244,102759,795,0.007736548623478235,0.5482758620689655,0.013405073589231566,4754,0.044547311606289476
+Test month 7,Top 5% ranked by score,4843,5.000877709282034,92000,758,0.008239130434782608,0.530812324929972,0.014745515938167962,4173,0.04373526175129697
+Test month 7,Fixed validation cutoff (0.8138),3769,3.891866216453435,93074,833,0.008949867847089413,0.5833333333333334,0.014745515938167962,3174,0.03326520987266153

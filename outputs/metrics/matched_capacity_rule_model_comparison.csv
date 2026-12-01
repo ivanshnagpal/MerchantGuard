@@ -1,0 +1,5 @@
+Dataset,Policy,Total applications,Applications reviewed,Review percentage,Fraud cases in dataset,Fraud caught,Recall,Precision,Legitimate applications reviewed,Lift versus random
+Validation month 6,Hand-written rule: rule_score >= 2,108168,2614,2.416611197396642,1450,57,0.039310344827586205,0.02180566182096404,2557,1.6266722950689918
+Validation month 6,Logistic Regression: top 2614 by risk score (matched capacity),108168,2614,2.416611197396642,1450,427,0.2944827586206897,0.16335118592195869,2187,12.185773157797536
+Test month 7,Hand-written rule: rule_score >= 2,96843,1178,1.2164018049833236,1428,42,0.029411764705882353,0.035653650254668934,1136,2.417931688804554
+Test month 7,Logistic Regression: top 1178 by risk score (matched capacity),96843,1178,1.2164018049833236,1428,283,0.19817927170868346,0.24023769100169778,895,16.292253998373543

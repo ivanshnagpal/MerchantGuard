@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pandas as pd
+import numpy as np
 import joblib
 import os
 
@@ -493,16 +494,20 @@ if page == "Risk Assessment":
             st.markdown("### 👤 Applicant Information")
 
             income = st.number_input(
-                "Income category",
-                min_value=0,
-                value=5
+                "Income (dataset scale 0.1–0.9)",
+                min_value=0.1,
+                max_value=0.9,
+                value=0.5,
+                step=0.1,
+                format="%.1f",
+                help="Income is a normalised value between 0.1 and 0.9 in the training data."
             )
 
-            customer_age = st.number_input(
-                "Customer age",
-                min_value=18,
-                max_value=100,
-                value=35
+            customer_age = st.selectbox(
+                "Customer age (decade bucket)",
+                [10, 20, 30, 40, 50, 60, 70, 80, 90],
+                index=2,
+                help="The training data records age in decade buckets only."
             )
 
             name_email_similarity = st.slider(
@@ -527,23 +532,41 @@ if page == "Risk Assessment":
                 ["BA", "BB", "BC", "BD", "BE", "BF", "BG"]
             )
 
-            prev_address_months_count = st.number_input(
-                "Previous address months",
+            prev_address_months_count_input = st.number_input(
+                "Previous address history (months)",
                 min_value=0,
                 value=12
             )
+            prev_address_missing = st.checkbox(
+                "Previous address history unavailable (ignores the value above)",
+                value=False,
+                help="Sends a missing value (training-time median imputation) plus the missingness indicator, as in training."
+            )
+            prev_address_months_count = np.nan if prev_address_missing else prev_address_months_count_input
 
-            current_address_months_count = st.number_input(
-                "Current address months",
+            current_address_months_count_input = st.number_input(
+                "Current address history (months)",
                 min_value=0,
                 value=12
             )
+            current_address_missing = st.checkbox(
+                "Current address history unavailable (ignores the value above)",
+                value=False,
+                help="Sends a missing value (training-time median imputation) plus the missingness indicator, as in training."
+            )
+            current_address_months_count = np.nan if current_address_missing else current_address_months_count_input
 
-            bank_months_count = st.number_input(
-                "Bank history months",
+            bank_months_count_input = st.number_input(
+                "Bank history (months)",
                 min_value=0,
                 value=12
             )
+            bank_history_missing = st.checkbox(
+                "Bank history unavailable (ignores the value above)",
+                value=False,
+                help="Sends a missing value (training-time median imputation) plus the missingness indicator, as in training."
+            )
+            bank_months_count = np.nan if bank_history_missing else bank_months_count_input
 
             has_other_cards = st.selectbox(
                 "Has other cards?",
@@ -592,37 +615,43 @@ if page == "Risk Assessment":
             zip_count_4w = st.number_input(
                 "ZIP count in 4 weeks",
                 min_value=0,
-                value=10
+                value=1263,
+                help="Training data: median 1,263; 5th–95th percentile 478–3,677."
             )
 
             velocity_6h = st.number_input(
                 "Velocity in 6 hours",
                 min_value=0.0,
-                value=100.0
+                value=5320.0,
+                help="Training data: median ≈5,320; 5th–95th percentile ≈1,273–11,235."
             )
 
             velocity_24h = st.number_input(
                 "Velocity in 24 hours",
                 min_value=0.0,
-                value=150.0
+                value=4750.0,
+                help="Training data: median ≈4,750; 5th–95th percentile ≈2,573–7,349."
             )
 
             velocity_4w = st.number_input(
                 "Velocity in 4 weeks",
                 min_value=0.0,
-                value=200.0
+                value=4913.0,
+                help="Training data: median ≈4,913; 5th–95th percentile ≈3,118–6,458."
             )
 
             bank_branch_count_8w = st.number_input(
                 "Bank branch count in 8 weeks",
                 min_value=0,
-                value=5
+                value=9,
+                help="Training data: median 9; 5th–95th percentile 0–1,463 (heavily skewed)."
             )
 
             date_of_birth_distinct_emails_4w = st.number_input(
                 "Distinct DOB emails in 4 weeks",
                 min_value=0,
-                value=1
+                value=9,
+                help="Training data: median 9; 5th–95th percentile 2–19."
             )
 
             device_distinct_emails_8w = st.number_input(
@@ -668,9 +697,9 @@ if page == "Risk Assessment":
             "source": source,
             "device_os": device_os,
             "device_distinct_emails_8w": device_distinct_emails_8w,
-            "prev_address_months_count_was_missing": 0,
-            "current_address_months_count_was_missing": 0,
-            "bank_months_count_was_missing": 0
+            "prev_address_months_count_was_missing": int(prev_address_missing),
+            "current_address_months_count_was_missing": int(current_address_missing),
+            "bank_months_count_was_missing": int(bank_history_missing)
         }
 
         try:
@@ -722,7 +751,7 @@ if page == "Risk Assessment":
 
             with result_col1:
                 st.metric(
-                    "Predicted fraud probability",
+                    "Uncalibrated model risk score",
                     f"{probability:.2%}"
                 )
 
@@ -742,7 +771,7 @@ if page == "Risk Assessment":
                 st.success("Lower model score")
 
             st.info(
-                "This is an experimental model score, not a calibrated "
+                "This is an uncalibrated model risk score, not a calibrated "
                 "real-world fraud probability. The 20% and 50% display "
                 "bands are illustrative only; they are not validated "
                 "decision thresholds."

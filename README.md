@@ -289,3 +289,13 @@ Before operational use, validate the approach on genuine merchant onboarding and
 ## Dataset attribution
 
 Bank Account Fraud (BAF) Dataset Suite – NeurIPS 2022, published by Feedzai and available through the [Kaggle dataset page](https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022). Retain the original attribution and comply with the dataset's licence terms when sharing project materials.
+
+## Reproducing the added report numbers
+
+The matched-capacity rule comparison, the residual-risk table (report Section 9.3) and the rule recommendation figures are rebuilt from the saved prediction files, with no raw data needed:
+
+```powershell
+python src/reproduce_report_numbers.py
+```
+
+The script writes `matched_capacity_rule_model_comparison.csv`, `residual_risk_by_operating_point.csv`, `rule_score_breakdown.csv`, `rule_incremental_review_cost.csv` and `rule_lift_bootstrap.csv` to `outputs/metrics/`, then checks 33 quoted figures and stops with an error if any disagree with the report.

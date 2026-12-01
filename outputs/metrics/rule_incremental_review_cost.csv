@@ -1,0 +1,4 @@
+Dataset,Model queue,Rule-flagged and also in model queue,Rule-only applications (extra reviews),Fraud among rule-only,Precision of rule-only,Base fraud rate
+Validation month 6,Top 5% ranked queue,227,2387,25,0.010473397570171765,0.013405073589231566
+Test month 7,Top 5% ranked queue,127,1051,18,0.017126546146527116,0.014745515938167962
+Test month 7,Fixed validation cutoff queue,114,1064,20,0.018796992481203006,0.014745515938167962

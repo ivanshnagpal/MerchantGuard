@@ -1,0 +1,9 @@
+Dataset,Rule score,Applications,Fraud cases,Fraud rate
+Validation month 6,0,70237,764,0.010877457750188647
+Validation month 6,1,35317,629,0.017810119772347595
+Validation month 6,2,2553,57,0.022326674500587545
+Validation month 6,3,61,0,0.0
+Test month 7,0,71481,783,0.010953959793511563
+Test month 7,1,24184,603,0.024933840555739332
+Test month 7,2,1161,42,0.03617571059431524
+Test month 7,3,17,0,0.0
