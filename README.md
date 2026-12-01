@@ -6,6 +6,13 @@
 MerchantGuard is a machine-learning prototype that ranks applications by predicted fraud risk so a limited manual-review team can prioritise higher-risk cases. The project evaluates the approach using a public application-fraud dataset as a proxy for merchant onboarding.
 
 
+## Live Project Demo
+
+[MerchantGuard – Live Streamlit App](https://merchantguard.streamlit.app/)
+
+Explore the live application and experience its fraud-risk scoring functionality directly in your browser.
+
+
 ## Project objectives
 
 - Explore a large, highly imbalanced application-fraud dataset.
